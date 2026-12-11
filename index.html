@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Musical - API REST Prolog</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0d0d0d;
+            color: #f0f0f0;
+            padding: 25px;
+        }
+
+        header {
+            max-width: 1100px;
+            margin: 0 auto 25px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2a2a;
+            padding-bottom: 15px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: #00e676;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background-color: #1f1f1f;
+            border: 1px solid #333;
+        }
+
+        .status-online { color: #00e676; border-color: #00e676; }
+        .status-offline { color: #ff5252; border-color: #ff5252; }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: #181818;
+            border: 1px solid #2b2b2b;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            color: #40c4ff;
+            border-bottom: 1px solid #2b2b2b;
+            padding-bottom: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: #b0b0b0;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #383838;
+            background-color: #242424;
+            color: #fff;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #40c4ff;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #0288d1;
+            color: #fff;
+            transition: background 0.2s;
+            flex: 1;
+        }
+
+        button:hover { background-color: #0277bd; }
+        button.btn-verde { background-color: #00a152; }
+        button.btn-verde:hover { background-color: #008040; }
+        button.btn-vermelho { background-color: #c62828; }
+        button.btn-vermelho:hover { background-color: #b71c1c; }
+
+        .painel-saida {
+            max-width: 1100px;
+            margin: 25px auto 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .painel-saida { grid-template-columns: 1fr; }
+        }
+
+        .box-resultado {
+            background-color: #141414;
+            border: 1px solid #2b2b2b;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .box-resultado h3 {
+            font-size: 0.95rem;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        pre {
+            background-color: #080808;
+            color: #00e676;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            max-height: 350px;
+        }
+
+        .cards-visuais {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .item-visual {
+            background-color: #202020;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #00e676;
+        }
+
+        .item-visual strong {
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .item-visual span {
+            display: block;
+            font-size: 0.85rem;
+            color: #bbb;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Prolog como Serviço Web (API REST) — Tipos de Música</h1>
+        <div id="statusServidor" class="status-badge">Verificando servidor...</div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>1. Consultar Base (GET)</h2>
+            <div class="btn-group">
+                <button onclick="listarGeneros()">Todos os Gêneros</button>
+                <button onclick="listarGeneros('brasil')">Apenas Brasil</button>
+            </div>
+
+            <label for="buscaGenero">Detalhes, subgêneros e artistas:</label>
+            <input type="text" id="buscaGenero" placeholder="Ex: rock, samba, jazz">
+            <div class="btn-group">
+                <button onclick="verDetalhes()">Buscar Detalhes</button>
+                <button class="btn-vermelho" onclick="removerGenero()">Remover (DELETE)</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>2. Recomendação (Inferência Prolog)</h2>
+            <label for="clima">Clima / Humor musical:</label>
+            <select id="clima">
+                <option value="festivo">Festivo</option>
+                <option value="energetico">Energético</option>
+                <option value="relaxante">Relaxante</option>
+                <option value="sofisticado">Sofisticado</option>
+                <option value="dancante">Dançante</option>
+                <option value="reflexivo">Reflexivo</option>
+                <option value="urbano">Urbano</option>
+            </select>
+
+            <label for="bpm">BPM Alvo:</label>
+            <input type="number" id="bpm" value="110" min="1">
+
+            <button class="btn-verde" onclick="recomendar()">Inferir Recomendação</button>
+        </div>
+
+        <div class="card">
+            <h2>3. Adicionar Fato (POST)</h2>
+            <input type="text" id="novoNome" placeholder="Nome (ex: reggae)">
+            <input type="text" id="novaOrigem" placeholder="Origem (ex: jamaica)">
+            <input type="text" id="novoClima" placeholder="Clima (ex: relaxante)">
+            <input type="text" id="novoInst" placeholder="Instrumento (ex: baixo)">
+            <input type="number" id="novoBpm" placeholder="BPM médio (ex: 75)" min="1">
+            <button class="btn-verde" onclick="cadastrarGenero()">Salvar na Base Prolog</button>
+        </div>
+    </div>
+
+    <div class="painel-saida">
+        <div class="box-resultado">
+            <h3>Visualização Amigável</h3>
+            <div id="visualizacao" class="cards-visuais">
+                <p style="color: #777;">Faça uma consulta acima para visualizar os dados.</p>
+            </div>
+        </div>
+
+        <div class="box-resultado">
+            <h3 id="tituloHttp">Resposta HTTP / JSON Bruto</h3>
+            <pre id="saidaJson">{ "status": "Aguardando requisição..." }</pre>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "";
+
+        function escapeHtml(valor) {
+            return String(valor ?? "")
+                .replace(/&/g, "&")
+                .replace(/</g, "<")
+                .replace(/>/g, ">")
+                .replace(/"/g, """);
+        }
+
+        function atualizarBadge(online) {
+            const badge = document.getElementById("statusServidor");
+            if (online) {
+                badge.textContent = "Servidor Prolog: ONLINE";
+                badge.className = "status-badge status-online";
+            } else {
+                badge.textContent = "Servidor Prolog: OFFLINE";
+                badge.className = "status-badge status-offline";
+            }
+        }
+
+        window.onload = async () => {
+            try {
+                const res = await fetch(`${API_URL}/generos`);
+                if (res.ok) {
+                    atualizarBadge(true);
+                    const dados = await res.json();
+                    exibirResposta("GET", "/generos", res.status, dados);
+                } else {
+                    atualizarBadge(false);
+                }
+            } catch (e) {
+                atualizarBadge(false);
+            }
+        };
+
+        function exibirResposta(metodo, rota, status, dados) {
+            document.getElementById("tituloHttp").textContent = `${metodo} ${rota} — Status HTTP: ${status}`;
+            document.getElementById("saidaJson").textContent = JSON.stringify(dados, null, 2);
+            renderizarCards(dados);
+        }
+
+        function renderizarCards(dados) {
+            const container = document.getElementById("visualizacao");
+            container.innerHTML = "";
+
+            if (dados.erro) {
+                container.innerHTML = `<div class="item-visual" style="border-color: #ff5252;"><strong>Erro</strong><span>${escapeHtml(dados.erro)}</span></div>`;
+                return;
+            }
+
+            if (dados.mensagem) {
+                container.innerHTML = `<div class="item-visual"><strong>Sucesso</strong><span>${escapeHtml(dados.mensagem)}: ${escapeHtml(dados.nome || "")}</span></div>`;
+                return;
+            }
+
+            if (Array.isArray(dados.generos)) {
+                if (dados.generos.length === 0) {
+                    container.innerHTML = `<div class="item-visual" style="border-color: #ffab00;"><strong>Sem resultados</strong><span>Nenhum gênero encontrado para o filtro informado.</span></div>`;
+                    return;
+                }
+                dados.generos.forEach(g => {
+                    container.innerHTML += `
+                        <div class="item-visual">
+                            <strong>${escapeHtml(g.nome)}</strong>
+                            <span>Origem: ${escapeHtml(g.origem)} | Clima: ${escapeHtml(g.clima)} | Instrumento: ${escapeHtml(g.instrumento)} | ${escapeHtml(g.bpm)} BPM</span>
+                        </div>
+                    `;
+                });
+                return;
+            }
+
+            if (dados.genero) {
+                const subs = Array.isArray(dados.subgeneros) && dados.subgeneros.length ? dados.subgeneros.join(", ") : "Nenhum cadastrado";
+                const arts = Array.isArray(dados.artistas) && dados.artistas.length ? dados.artistas.join(", ") : "Nenhum cadastrado";
+                container.innerHTML = `
+                    <div class="item-visual">
+                        <strong>${escapeHtml(dados.genero)} (${escapeHtml(dados.origem)})</strong>
+                        <span>Clima: ${escapeHtml(dados.clima)} | Instrumento: ${escapeHtml(dados.instrumento)} | BPM: ${escapeHtml(dados.bpm)}</span>
+                        <span>Subgêneros: ${escapeHtml(subs)}</span>
+                        <span>Artistas: ${escapeHtml(arts)}</span>
+                    </div>
+                `;
+                return;
+            }
+
+            if (Array.isArray(dados.recomendacoes)) {
+                if (dados.recomendacoes.length === 0) {
+                    container.innerHTML = `<div class="item-visual" style="border-color: #ffab00;"><strong>Sem resultados</strong><span>Nenhum gênero encontrado para essa combinação de clima e BPM.</span></div>`;
+                    return;
+                }
+                dados.recomendacoes.forEach(r => {
+                    container.innerHTML += `
+                        <div class="item-visual">
+                            <strong>Recomendado: ${escapeHtml(r.genero)}</strong>
+                            <span>BPM aproximado: ${escapeHtml(r.bpm)}</span>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        async function requisicaoJson(metodo, rota, body = null) {
+            try {
+                const opcoes = { method: metodo };
+                if (body !== null) {
+                    opcoes.headers = { "Content-Type": "application/json" };
+                    opcoes.body = JSON.stringify(body);
+                }
+                const res = await fetch(API_URL + rota, opcoes);
+                atualizarBadge(true);
+                const dados = await res.json();
+                exibirResposta(metodo, rota, res.status, dados);
+                return { res, dados };
+            } catch (e) {
+                atualizarBadge(false);
+                const erroLocal = { erro: "Falha ao comunicar com o servidor Prolog" };
+                exibirResposta(metodo, rota, "ERRO", erroLocal);
+                return null;
+            }
+        }
+
+        async function listarGeneros(origem = "") {
+            const rota = origem ? `/generos?origem=${encodeURIComponent(origem)}` : `/generos`;
+            await requisicaoJson("GET", rota);
+        }
+
+        async function verDetalhes() {
+            const gen = document.getElementById("buscaGenero").value.trim().toLowerCase();
+            if (!gen) return alert("Digite o nome de um gênero.");
+            const rota = `/detalhes?genero=${encodeURIComponent(gen)}`;
+            await requisicaoJson("GET", rota);
+        }
+
+        async function removerGenero() {
+            const gen = document.getElementById("buscaGenero").value.trim().toLowerCase();
+            if (!gen) return alert("Digite o nome do gênero que deseja remover.");
+            const rota = `/generos?nome=${encodeURIComponent(gen)}`;
+            const resultado = await requisicaoJson("DELETE", rota);
+            if (resultado && resultado.res.ok) {
+                await listarGeneros();
+            }
+        }
+
+        async function recomendar() {
+            const clima = document.getElementById("clima").value;
+            const bpm = document.getElementById("bpm").value;
+            const rota = `/recomendar?clima=${encodeURIComponent(clima)}&bpm=${encodeURIComponent(bpm)}`;
+            await requisicaoJson("GET", rota);
+        }
+
+        async function cadastrarGenero() {
+            const payload = {
+                nome: document.getElementById("novoNome").value.trim().toLowerCase(),
+                origem: document.getElementById("novaOrigem").value.trim().toLowerCase(),
+                clima: document.getElementById("novoClima").value.trim().toLowerCase(),
+                instrumento: document.getElementById("novoInst").value.trim().toLowerCase(),
+                bpm: Number(document.getElementById("novoBpm").value)
+            };
+
+            if (!payload.nome || !payload.origem || !payload.clima || !payload.instrumento || !payload.bpm || payload.bpm <= 0) {
+                return alert("Preencha todos os campos corretamente (BPM maior que 0).");
+            }
+
+            const resultado = await requisicaoJson("POST", "/generos", payload);
+            if (resultado && resultado.res.ok) {
+                ["novoNome", "novaOrigem", "novoClima", "novoInst", "novoBpm"].forEach(id => {
+                    document.getElementById(id).value = "";
+                });
+                await listarGeneros();
+            }
+        }
+    </script>
+</body>
+</html>
