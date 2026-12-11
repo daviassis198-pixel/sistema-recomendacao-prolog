@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <title>Catálogo Musical - API REST Prolog</title>
     <style>
         * {
@@ -251,10 +252,11 @@
 
         function escapeHtml(valor) {
             return String(valor ?? "")
-                .replace(/&/g, "&")
-                .replace(/</g, "<")
-                .replace(/>/g, ">")
-                .replace(/"/g, """);
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
 
         function atualizarBadge(online) {
@@ -270,7 +272,7 @@
 
         window.onload = async () => {
             try {
-                const res = await fetch(`${API_URL}/generos`);
+                const res = await fetch(API_URL + "/generos");
                 if (res.ok) {
                     atualizarBadge(true);
                     const dados = await res.json();
@@ -284,7 +286,7 @@
         };
 
         function exibirResposta(metodo, rota, status, dados) {
-            document.getElementById("tituloHttp").textContent = `${metodo} ${rota} — Status HTTP: ${status}`;
+            document.getElementById("tituloHttp").textContent = metodo + " " + rota + " — Status HTTP: " + status;
             document.getElementById("saidaJson").textContent = JSON.stringify(dados, null, 2);
             renderizarCards(dados);
         }
@@ -294,27 +296,26 @@
             container.innerHTML = "";
 
             if (dados.erro) {
-                container.innerHTML = `<div class="item-visual" style="border-color: #ff5252;"><strong>Erro</strong><span>${escapeHtml(dados.erro)}</span></div>`;
+                container.innerHTML = '<div class="item-visual" style="border-color: #ff5252;"><strong>Erro</strong><span>' + escapeHtml(dados.erro) + '</span></div>';
                 return;
             }
 
             if (dados.mensagem) {
-                container.innerHTML = `<div class="item-visual"><strong>Sucesso</strong><span>${escapeHtml(dados.mensagem)}: ${escapeHtml(dados.nome || "")}</span></div>`;
+                container.innerHTML = '<div class="item-visual"><strong>Sucesso</strong><span>' + escapeHtml(dados.mensagem) + ': ' + escapeHtml(dados.nome || "") + '</span></div>';
                 return;
             }
 
             if (Array.isArray(dados.generos)) {
                 if (dados.generos.length === 0) {
-                    container.innerHTML = `<div class="item-visual" style="border-color: #ffab00;"><strong>Sem resultados</strong><span>Nenhum gênero encontrado para o filtro informado.</span></div>`;
+                    container.innerHTML = '<div class="item-visual" style="border-color: #ffab00;"><strong>Sem resultados</strong><span>Nenhum gênero encontrado para o filtro informado.</span></div>';
                     return;
                 }
-                dados.generos.forEach(g => {
-                    container.innerHTML += `
-                        <div class="item-visual">
-                            <strong>${escapeHtml(g.nome)}</strong>
-                            <span>Origem: ${escapeHtml(g.origem)} | Clima: ${escapeHtml(g.clima)} | Instrumento: ${escapeHtml(g.instrumento)} | ${escapeHtml(g.bpm)} BPM</span>
-                        </div>
-                    `;
+                dados.generos.forEach(function (g) {
+                    container.innerHTML +=
+                        '<div class="item-visual">' +
+                            '<strong>' + escapeHtml(g.nome) + '</strong>' +
+                            '<span>Origem: ' + escapeHtml(g.origem) + ' | Clima: ' + escapeHtml(g.clima) + ' | Instrumento: ' + escapeHtml(g.instrumento) + ' | ' + escapeHtml(g.bpm) + ' BPM</span>' +
+                        '</div>';
                 });
                 return;
             }
@@ -322,29 +323,27 @@
             if (dados.genero) {
                 const subs = Array.isArray(dados.subgeneros) && dados.subgeneros.length ? dados.subgeneros.join(", ") : "Nenhum cadastrado";
                 const arts = Array.isArray(dados.artistas) && dados.artistas.length ? dados.artistas.join(", ") : "Nenhum cadastrado";
-                container.innerHTML = `
-                    <div class="item-visual">
-                        <strong>${escapeHtml(dados.genero)} (${escapeHtml(dados.origem)})</strong>
-                        <span>Clima: ${escapeHtml(dados.clima)} | Instrumento: ${escapeHtml(dados.instrumento)} | BPM: ${escapeHtml(dados.bpm)}</span>
-                        <span>Subgêneros: ${escapeHtml(subs)}</span>
-                        <span>Artistas: ${escapeHtml(arts)}</span>
-                    </div>
-                `;
+                container.innerHTML =
+                    '<div class="item-visual">' +
+                        '<strong>' + escapeHtml(dados.genero) + ' (' + escapeHtml(dados.origem) + ')</strong>' +
+                        '<span>Clima: ' + escapeHtml(dados.clima) + ' | Instrumento: ' + escapeHtml(dados.instrumento) + ' | BPM: ' + escapeHtml(dados.bpm) + '</span>' +
+                        '<span>Subgêneros: ' + escapeHtml(subs) + '</span>' +
+                        '<span>Artistas: ' + escapeHtml(arts) + '</span>' +
+                    '</div>';
                 return;
             }
 
             if (Array.isArray(dados.recomendacoes)) {
                 if (dados.recomendacoes.length === 0) {
-                    container.innerHTML = `<div class="item-visual" style="border-color: #ffab00;"><strong>Sem resultados</strong><span>Nenhum gênero encontrado para essa combinação de clima e BPM.</span></div>`;
+                    container.innerHTML = '<div class="item-visual" style="border-color: #ffab00;"><strong>Sem resultados</strong><span>Nenhum gênero encontrado para essa combinação de clima e BPM.</span></div>';
                     return;
                 }
-                dados.recomendacoes.forEach(r => {
-                    container.innerHTML += `
-                        <div class="item-visual">
-                            <strong>Recomendado: ${escapeHtml(r.genero)}</strong>
-                            <span>BPM aproximado: ${escapeHtml(r.bpm)}</span>
-                        </div>
-                    `;
+                dados.recomendacoes.forEach(function (r) {
+                    container.innerHTML +=
+                        '<div class="item-visual">' +
+                            '<strong>Recomendado: ' + escapeHtml(r.genero) + '</strong>' +
+                            '<span>BPM aproximado: ' + escapeHtml(r.bpm) + '</span>' +
+                        '</div>';
                 });
             }
         }
@@ -370,21 +369,21 @@
         }
 
         async function listarGeneros(origem = "") {
-            const rota = origem ? `/generos?origem=${encodeURIComponent(origem)}` : `/generos`;
+            const rota = origem ? "/generos?origem=" + encodeURIComponent(origem) : "/generos";
             await requisicaoJson("GET", rota);
         }
 
         async function verDetalhes() {
             const gen = document.getElementById("buscaGenero").value.trim().toLowerCase();
             if (!gen) return alert("Digite o nome de um gênero.");
-            const rota = `/detalhes?genero=${encodeURIComponent(gen)}`;
+            const rota = "/detalhes?genero=" + encodeURIComponent(gen);
             await requisicaoJson("GET", rota);
         }
 
         async function removerGenero() {
             const gen = document.getElementById("buscaGenero").value.trim().toLowerCase();
             if (!gen) return alert("Digite o nome do gênero que deseja remover.");
-            const rota = `/generos?nome=${encodeURIComponent(gen)}`;
+            const rota = "/generos?nome=" + encodeURIComponent(gen);
             const resultado = await requisicaoJson("DELETE", rota);
             if (resultado && resultado.res.ok) {
                 await listarGeneros();
@@ -394,7 +393,7 @@
         async function recomendar() {
             const clima = document.getElementById("clima").value;
             const bpm = document.getElementById("bpm").value;
-            const rota = `/recomendar?clima=${encodeURIComponent(clima)}&bpm=${encodeURIComponent(bpm)}`;
+            const rota = "/recomendar?clima=" + encodeURIComponent(clima) + "&bpm=" + encodeURIComponent(bpm);
             await requisicaoJson("GET", rota);
         }
 
@@ -413,7 +412,7 @@
 
             const resultado = await requisicaoJson("POST", "/generos", payload);
             if (resultado && resultado.res.ok) {
-                ["novoNome", "novaOrigem", "novoClima", "novoInst", "novoBpm"].forEach(id => {
+                ["novoNome", "novaOrigem", "novoClima", "novoInst", "novoBpm"].forEach(function (id) {
                     document.getElementById(id).value = "";
                 });
                 await listarGeneros();
